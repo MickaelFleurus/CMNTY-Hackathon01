@@ -168,13 +168,14 @@ function openMenu() {
   // dim background
   ui.add([rect(width(), height()), color(0, 0, 0), opacity(0.6)]);
   ui.add([
-    text(`LEVEL ${xpState.level}!`, { size: 48 * TEXT_SCALE }),
+    // width cap keeps the big title on narrow phones (32 px side margins)
+    text(`LEVEL ${xpState.level}!`, { size: 48 * TEXT_SCALE, width: width() - 32, align: "center" }),
     pos(width() / 2, height() * 0.2 * (TEXT_SCALE > 1 ? 1.1 : 1)),
     anchor("center"),
     color(255, 220, 90),
   ]);
   ui.add([
-    text("Choose an upgrade (click or press 1-3)", { size: 20 * TEXT_SCALE }),
+    text("Choose an upgrade (click or press 1-3)", { size: 20 * TEXT_SCALE, width: width() - 32, align: "center" }),
     pos(width() / 2, height() * 0.2 + 50 * TEXT_SCALE),
     anchor("center"),
   ]);
