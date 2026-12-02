@@ -107,15 +107,32 @@ export function makeShop() {
     const L = SHOP.tree;
     const gap = width() < 900 ? 10 : L.colGap;
     const colW = Math.min(L.colWidth, (width() - 24 - (branches.length - 1) * gap) / branches.length);
-    const compact = colW < 210;
+    // Stacked header (icon above the name, price only in the title). The 1.6x
+    // text on phones needs ~210 * TEXT_SCALE px, and phone FILL mode makes the
+    // short side exactly 720 game px - so two full-width columns are never
+    // "compact" yet the fixed-offset header text lands on top of itself.
+    const stacked = colW < 210 * TEXT_SCALE || width() < height();
+    const portrait = width() < height();
     const oy = Math.max(0, (height() - 720) / 2);
+    // Header offsets were tuned for 1x text. At 1.6x the title, the coins line
+    // and the hint each need room proportional to their font, so derive them
+    // instead of stacking fixed 44/68/98 px gaps on top of each other.
+    const titleSize = 34 * TEXT_SCALE;
+    const subSize = 16 * TEXT_SCALE;
+    const hintSize = 13 * TEXT_SCALE;
     const Y = {
       title: 30 + oy,
-      header: L.headerY + oy,
-      nodesTop: L.nodesTop + oy + (compact ? 30 : 0),
+      sub: 30 + oy + titleSize + 8,
+      hint: 30 + oy + titleSize + 8 + subSize + 14,
+      header: L.headerY + oy + (stacked ? 30 : 0),
+      nodesTop: L.nodesTop + oy + (stacked ? 30 : 0),
       nodesBottom: L.nodesBottom + oy,
       skip: L.skipY + oy,
     };
+    // The stacked column header needs about 210 * TEXT_SCALE px of vertical
+    // room (icon, name, STYLE line, level, 3 description lines) - 116 px fixed
+    // meant every line was drawn over the one above it.
+    Y.nodesTop = Math.max(Y.nodesTop, Y.header + (stacked ? 210 * TEXT_SCALE : 0));
     const startX = width() / 2 - (branches.length * colW + (branches.length - 1) * gap) / 2;
     const colX = (i) => startX + i * (colW + gap);
     const nodeAt = (b, lvl) => {
@@ -136,23 +153,25 @@ export function makeShop() {
           drawRect({ pos: vec2(0, 0), width: width(), height: height(), color: rgb(12, 10, 20), opacity: 0.86 });
 
           // title + coins + price
-          drawText({ text: "GOLEM UPGRADES", size: 34 * TEXT_SCALE, pos: vec2(width() / 2, Y.title), anchor: "top", color: rgb(...GOLD) });
+          drawText({ text: "GOLEM UPGRADES", size: titleSize, pos: vec2(width() / 2, Y.title), anchor: "top", color: rgb(...GOLD) });
           const poor = refused && clock < refused.until;
           drawText({
             text: poor ? `Not enough coins: ${getCoins()} / ${costNow()}` : `Coins ${getCoins()}   ·   next upgrade costs ${costNow()}`,
-            size: 16 * TEXT_SCALE,
-            pos: vec2(width() / 2, Y.title + 44),
+            size: subSize,
+            pos: vec2(width() / 2, Y.sub),
             anchor: "top",
             color: poor ? rgb(255, 110, 100) : rgb(210, 210, 225),
           });
           drawText({
-            text: compact
-              ? "Buy as many as your coins allow. Press 1-4, or tap a glowing node."
+            text: stacked
+              ? (portrait ? "Tap a glowing node to buy (keys 1-4)" : "Buy as many as your coins allow. Press 1-4, or tap a glowing node.")
               : "Buy as many as your coins allow - each purchase costs more. Press the key next to a glowing node (1-4), or click it.",
             // replaced "One upgrade per break": multi-buy, priced by
             // SHOP.upgradeCost.costGrowth so a big break can buy several nodes
-            size: 13 * TEXT_SCALE,
-            pos: vec2(width() / 2, Y.title + 68),
+            size: hintSize,
+            width: width() - 40, // wraps instead of running off the screen
+            align: "center",
+            pos: vec2(width() / 2, Y.hint),
             anchor: "top",
             color: rgb(150, 150, 170),
           });
@@ -197,13 +216,21 @@ export function makeShop() {
       const lvCol = max ? rgb(...GOLD) : rgb(180, 180, 200);
       const desc = b.opt.desc.replace(/\n/g, " ");
       const label = style ? "STYLE · " + (STYLE_NAME[style] ?? style) : b.label;
-      if (compact) {
+      if (stacked) {
         const cx = x + colW / 2;
         if (getSprite(b.opt.icon)) drawSprite({ sprite: b.opt.icon, pos: vec2(cx, Y.header + 24), anchor: "center", scale: 2.2 });
+        // Each line offset by the real height of the one above it (at 1.6x:
+        // name 38, STYLE 28, level 32, then the description), never by a
+        // fixed 20 px step tuned for 1x text.
+        const nameH = formatText({ text: b.opt.name, size: 15 * TEXT_SCALE }).height;
+        const labelH = formatText({ text: label, size: 9 * TEXT_SCALE }).height;
+        const lvH = formatText({ text: lvText, size: 11 * TEXT_SCALE }).height;
         drawText({ text: b.opt.name, size: 15 * TEXT_SCALE, pos: vec2(cx, Y.header + 46), anchor: "top", color: col });
-        drawText({ text: label, size: 9 * TEXT_SCALE, pos: vec2(cx, Y.header + 66), anchor: "top", color: rgb(150, 150, 170) });
-        drawText({ text: lvText, size: 11 * TEXT_SCALE, pos: vec2(cx, Y.header + 80), anchor: "top", color: lvCol });
-        drawText({ text: desc, size: 10 * TEXT_SCALE, width: colW - 14, align: "center", pos: vec2(cx, Y.header + 98), anchor: "top", color: rgb(200, 200, 215) });
+        const labelY = Y.header + 46 + nameH + 2;
+        drawText({ text: label, size: 9 * TEXT_SCALE, pos: vec2(cx, labelY), anchor: "top", color: rgb(150, 150, 170) });
+        const lvY = labelY + labelH + 1;
+        drawText({ text: lvText, size: 11 * TEXT_SCALE, pos: vec2(cx, lvY), anchor: "top", color: lvCol });
+        drawText({ text: desc, size: 10 * TEXT_SCALE, width: colW - 14, align: "center", pos: vec2(cx, lvY + lvH + 4), anchor: "top", color: rgb(200, 200, 215) });
       } else {
         if (getSprite(b.opt.icon)) drawSprite({ sprite: b.opt.icon, pos: vec2(x + 30, Y.header + 30), anchor: "center", scale: 2.5 });
         drawText({ text: b.opt.name, size: 20 * TEXT_SCALE, pos: vec2(x + 56, Y.header + 14), color: col });
@@ -232,7 +259,7 @@ export function makeShop() {
           const kb = at.add(-(r + 22), 0);
           drawRect({ pos: kb, width: 24, height: 24, anchor: "center", radius: 5, color: canAfford ? rgb(...GOLD) : rgb(120, 100, 100) });
           drawText({ text: b.key, size: 16 * TEXT_SCALE, pos: kb, anchor: "center", color: rgb(...DARK) });
-          if (compact) continue; // narrow columns: the price is in the title
+          if (stacked) continue; // narrow columns: the price is in the title
           drawText({
             text: `${cost} coins`,
             size: 13 * TEXT_SCALE,

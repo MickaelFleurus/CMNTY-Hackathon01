@@ -240,7 +240,10 @@ function drawCounters() {
   rows.forEach((row, i) => {
     const cy = y + i * 34;
     const label = String(row.value);
-    const w = 44 + label.length * 12;
+    // Pill width follows the real text width. It was 44 + 12/char, which the
+    // icon ran into as soon as the number needed a second digit (at
+    // TEXT_SCALE 1.6 the 18px text is ~28px wider than budgeted).
+    const w = 50 + formatText({ text: label, size: 18 * TEXT_SCALE }).width;
     drawRect({ pos: vec2(right - w, cy - 14), width: w, height: 28, radius: 14, color: rgb(...DARK), opacity: 0.75 });
     if (getSprite(row.sprite)) {
       drawSprite({ sprite: row.sprite, frame: 0, pos: vec2(right - w + 18, cy), anchor: "center", scale: 1.6 });
