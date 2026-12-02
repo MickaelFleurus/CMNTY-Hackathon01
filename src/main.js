@@ -6,7 +6,7 @@ import { followCamera } from "./systems/camera.js";
 import { makePlayer } from "./systems/player.js";
 import { makeWeapon } from "./systems/weapons.js";
 import { loadEnemySprites, startEnemyDirector } from "./systems/enemies.js";
-import { loadXpAssets, initXp } from "./systems/xp.js";
+import { loadXpAssets, initXp, xpState } from "./systems/xp.js";
 import { loadUpgradeAssets, initUpgrades, grantUpgrade } from "./systems/upgrades.js";
 import { startRunStats } from "./systems/run-stats.js";
 import { loadSounds, startSounds } from "./systems/sounds.js";
@@ -167,7 +167,8 @@ getTreeRoot().on("wave-end", ({ wave, reason, kills }) => {
   console.log(`wave ${wave} ended (${reason}), ${kills} kills`);
 });
 
-// TEMP debug: P teleports home. C grants 50 coins.
+// TEMP debug: P teleports home. C grants 50 coins. U opens the level-up
+// screen on demand (UI-scale testing without waiting for xp).
 onKeyPress("c", () => {
   if (!gamePaused()) addCoins(50);
 });
@@ -175,5 +176,8 @@ onKeyPress("p", () => {
   if (gamePaused()) return;
   const p = get("player")[0];
   if (p) p.pos = vec2(SHOP.home.x + 80, SHOP.home.y);
+});
+onKeyPress("u", () => {
+  if (!gamePaused()) get("player")[0]?.trigger("levelup", xpState.level);
 });
 
