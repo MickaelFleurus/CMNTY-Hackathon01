@@ -35,6 +35,7 @@
 //   - Enemies are cleared and the next wave starts by the cycle director
 //     when it hears "shop-close".
 import { SHOP } from "../config.js";
+import { TEXT_SCALE } from "../config.js";
 import { getCoins, addCoins } from "./base.js";
 import { getGolemSkills } from "./golem-skills.js";
 import { isFocusClick } from "../util/focusClick.js";
@@ -135,11 +136,11 @@ export function makeShop() {
           drawRect({ pos: vec2(0, 0), width: width(), height: height(), color: rgb(12, 10, 20), opacity: 0.86 });
 
           // title + coins + price
-          drawText({ text: "GOLEM UPGRADES", size: 34, pos: vec2(width() / 2, Y.title), anchor: "top", color: rgb(...GOLD) });
+          drawText({ text: "GOLEM UPGRADES", size: 34 * TEXT_SCALE, pos: vec2(width() / 2, Y.title), anchor: "top", color: rgb(...GOLD) });
           const poor = refused && clock < refused.until;
           drawText({
             text: poor ? `Not enough coins: ${getCoins()} / ${costNow()}` : `Coins ${getCoins()}   ·   next upgrade costs ${costNow()}`,
-            size: 16,
+            size: 16 * TEXT_SCALE,
             pos: vec2(width() / 2, Y.title + 44),
             anchor: "top",
             color: poor ? rgb(255, 110, 100) : rgb(210, 210, 225),
@@ -150,7 +151,7 @@ export function makeShop() {
               : "Buy as many as your coins allow - each purchase costs more. Press the key next to a glowing node (1-4), or click it.",
             // replaced "One upgrade per break": multi-buy, priced by
             // SHOP.upgradeCost.costGrowth so a big break can buy several nodes
-            size: 13,
+            size: 13 * TEXT_SCALE,
             pos: vec2(width() / 2, Y.title + 68),
             anchor: "top",
             color: rgb(150, 150, 170),
@@ -159,7 +160,7 @@ export function makeShop() {
           if (branches.length === 0) {
             drawText({
               text: EMPTY_HINT,
-              size: 20,
+              size: 20 * TEXT_SCALE,
               pos: vec2(width() / 2, height() / 2 - 40),
               anchor: "center",
               color: rgb(200, 200, 220),
@@ -199,16 +200,16 @@ export function makeShop() {
       if (compact) {
         const cx = x + colW / 2;
         if (getSprite(b.opt.icon)) drawSprite({ sprite: b.opt.icon, pos: vec2(cx, Y.header + 24), anchor: "center", scale: 2.2 });
-        drawText({ text: b.opt.name, size: 15, pos: vec2(cx, Y.header + 46), anchor: "top", color: col });
-        drawText({ text: label, size: 9, pos: vec2(cx, Y.header + 66), anchor: "top", color: rgb(150, 150, 170) });
-        drawText({ text: lvText, size: 11, pos: vec2(cx, Y.header + 80), anchor: "top", color: lvCol });
-        drawText({ text: desc, size: 10, width: colW - 14, align: "center", pos: vec2(cx, Y.header + 98), anchor: "top", color: rgb(200, 200, 215) });
+        drawText({ text: b.opt.name, size: 15 * TEXT_SCALE, pos: vec2(cx, Y.header + 46), anchor: "top", color: col });
+        drawText({ text: label, size: 9 * TEXT_SCALE, pos: vec2(cx, Y.header + 66), anchor: "top", color: rgb(150, 150, 170) });
+        drawText({ text: lvText, size: 11 * TEXT_SCALE, pos: vec2(cx, Y.header + 80), anchor: "top", color: lvCol });
+        drawText({ text: desc, size: 10 * TEXT_SCALE, width: colW - 14, align: "center", pos: vec2(cx, Y.header + 98), anchor: "top", color: rgb(200, 200, 215) });
       } else {
         if (getSprite(b.opt.icon)) drawSprite({ sprite: b.opt.icon, pos: vec2(x + 30, Y.header + 30), anchor: "center", scale: 2.5 });
-        drawText({ text: b.opt.name, size: 20, pos: vec2(x + 56, Y.header + 14), color: col });
-        drawText({ text: label, size: 10, pos: vec2(x + 56, Y.header + 38), color: rgb(150, 150, 170) });
-        drawText({ text: desc, size: 12, width: colW - 24, pos: vec2(x + 12, Y.header + 62), color: rgb(200, 200, 215) });
-        drawText({ text: lvText, size: 12, pos: vec2(x + colW - 12, Y.header + 38), anchor: "topright", color: lvCol });
+        drawText({ text: b.opt.name, size: 20 * TEXT_SCALE, pos: vec2(x + 56, Y.header + 14), color: col });
+        drawText({ text: label, size: 10 * TEXT_SCALE, pos: vec2(x + 56, Y.header + 38), color: rgb(150, 150, 170) });
+        drawText({ text: desc, size: 12 * TEXT_SCALE, width: colW - 24, pos: vec2(x + 12, Y.header + 62), color: rgb(200, 200, 215) });
+        drawText({ text: lvText, size: 12 * TEXT_SCALE, pos: vec2(x + colW - 12, Y.header + 38), anchor: "topright", color: lvCol });
       }
 
       // links between nodes
@@ -227,25 +228,25 @@ export function makeShop() {
           const ring = flash ? rgb(235, 70, 60) : canAfford ? rgb(...GOLD) : rgb(150, 110, 110);
           drawCircle({ pos: at, radius: r + 5 + 2 * pulse, color: ring, opacity: canAfford || flash ? 0.35 : 0.15 });
           drawCircle({ pos: at, radius: r, color: rgb(40, 34, 56), outline: { width: 3, color: ring } });
-          drawText({ text: String(l), size: 14, pos: at, anchor: "center", color: canAfford ? rgb(...GOLD) : rgb(170, 140, 140) });
+          drawText({ text: String(l), size: 14 * TEXT_SCALE, pos: at, anchor: "center", color: canAfford ? rgb(...GOLD) : rgb(170, 140, 140) });
           const kb = at.add(-(r + 22), 0);
           drawRect({ pos: kb, width: 24, height: 24, anchor: "center", radius: 5, color: canAfford ? rgb(...GOLD) : rgb(120, 100, 100) });
-          drawText({ text: b.key, size: 16, pos: kb, anchor: "center", color: rgb(...DARK) });
+          drawText({ text: b.key, size: 16 * TEXT_SCALE, pos: kb, anchor: "center", color: rgb(...DARK) });
           if (compact) continue; // narrow columns: the price is in the title
           drawText({
             text: `${cost} coins`,
-            size: 13,
+            size: 13 * TEXT_SCALE,
             pos: at.add(r + 10, 0),
             anchor: "left",
             color: flash ? rgb(255, 110, 100) : canAfford ? rgb(140, 230, 140) : rgb(220, 110, 100),
           });
-          if (flash) drawText({ text: "Not enough coins", size: 12, pos: at.add(r + 10, 16), anchor: "left", color: rgb(255, 110, 100) });
+          if (flash) drawText({ text: "Not enough coins", size: 12 * TEXT_SCALE, pos: at.add(r + 10, 16), anchor: "left", color: rgb(255, 110, 100) });
         } else if (l <= lvl) {
           drawCircle({ pos: at, radius: r, color: col, outline: { width: 2, color: rgb(...DARK) } });
-          drawText({ text: String(l), size: 13, pos: at, anchor: "center", color: rgb(...DARK) });
+          drawText({ text: String(l), size: 13 * TEXT_SCALE, pos: at, anchor: "center", color: rgb(...DARK) });
         } else {
           drawCircle({ pos: at, radius: r - 3, color: rgb(34, 30, 46), outline: { width: 2, color: rgb(70, 62, 96) } });
-          drawText({ text: String(l), size: 11, pos: at, anchor: "center", color: rgb(90, 84, 110) });
+          drawText({ text: String(l), size: 11 * TEXT_SCALE, pos: at, anchor: "center", color: rgb(90, 84, 110) });
         }
       }
     }
@@ -263,10 +264,10 @@ export function makeShop() {
       // One line only, inside the button: state tells the player what Enter
       // does (skip before a buy, confirm the upgrade after).
       if (upgradesOwned > 0) {
-        drawText({ text: "ENTER: upgrade", size: 15, pos: vec2(width() / 2, skipRect.y + skipRect.h / 2), anchor: "center", color: [255, 216, 90] });
+        drawText({ text: "ENTER: upgrade", size: 15 * TEXT_SCALE, pos: vec2(width() / 2, skipRect.y + skipRect.h / 2), anchor: "center", color: [255, 216, 90] });
       } else {
         const keys = SHOP.skipKeys.map((k) => (k === "escape" ? "Esc" : k.toUpperCase())).join(" / ");
-        drawText({ text: `Skip - no upgrade (${keys})`, size: 15, pos: vec2(width() / 2, skipRect.y + skipRect.h / 2), anchor: "center" });
+        drawText({ text: `Skip - no upgrade (${keys})`, size: 15 * TEXT_SCALE, pos: vec2(width() / 2, skipRect.y + skipRect.h / 2), anchor: "center" });
       }
     }
 

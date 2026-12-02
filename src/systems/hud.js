@@ -30,6 +30,7 @@
 import { xpState } from "./xp.js";
 import { UPGRADES, ownedUpgrades } from "./upgrades.js";
 import { HUD } from "../config.js";
+import { TEXT_SCALE } from "../config.js";
 import { hpColor, HP_EMPTY } from "../util/hpColor.js";
 import { iconScale } from "../util/iconScale.js";
 
@@ -166,7 +167,7 @@ function drawOrb(p) {
   const size = dead ? 26 : 18;
   drawText({ text: label, size, pos: c.add(1, 1), anchor: "center", color: rgb(...DARK) });
   drawText({ text: label, size, pos: c, anchor: "center", color: rgb(255, 255, 255) });
-  if (dead) drawText({ text: "RESPAWN", size: 11, pos: c.add(0, 20), anchor: "center", color: rgb(220, 220, 230) });
+  if (dead) drawText({ text: "RESPAWN", size: 11 * TEXT_SCALE, pos: c.add(0, 20), anchor: "center", color: rgb(220, 220, 230) });
 }
 
 /** Level badge + weapon slots (icon, level pips) + stat icons + XP underline. */
@@ -181,8 +182,8 @@ function drawSlots(p) {
   const badge = vec2(x0 + 18, slotsY + s.size / 2);
   drawCircle({ pos: badge, radius: 19, color: rgb(...DARK), opacity: 0.9 });
   drawCircle({ pos: badge, radius: 16, color: rgb(70, 120, 220) });
-  drawText({ text: "LV", size: 9, pos: badge.add(0, -7), anchor: "center", color: rgb(220, 230, 255) });
-  drawText({ text: String(xpState.level), size: 15, pos: badge.add(0, 5), anchor: "center", color: rgb(255, 255, 255) });
+  drawText({ text: "LV", size: 9 * TEXT_SCALE, pos: badge.add(0, -7), anchor: "center", color: rgb(220, 230, 255) });
+  drawText({ text: String(xpState.level), size: 15 * TEXT_SCALE, pos: badge.add(0, 5), anchor: "center", color: rgb(255, 255, 255) });
 
   // weapon slots: owned weapons in the order you got them, empty frames after
   const weapons = owned((id) => id.startsWith("weapon-"));
@@ -214,7 +215,7 @@ function drawSlots(p) {
     const at = vec2(sx + i * (s.statSize + 6), slotsY - s.statSize - 8);
     drawRect({ pos: at, width: s.statSize, height: s.statSize, radius: 4, color: rgb(...DARK), opacity: 0.95 });
     drawIcon(st.upgrade, at.add(s.statSize / 2, s.statSize / 2), 1.25);
-    drawText({ text: String(st.level), size: 10, pos: at.add(s.statSize - 2, s.statSize - 1), anchor: "botright", color: rgb(255, 220, 90) });
+    drawText({ text: String(st.level), size: 10 * TEXT_SCALE, pos: at.add(s.statSize - 2, s.statSize - 1), anchor: "botright", color: rgb(255, 220, 90) });
   });
 
   // what the next death costs (respawn.js), above the stats
@@ -224,7 +225,7 @@ function drawSlots(p) {
   if (next) {
     const y = slotsY - (stats.length ? s.statSize + 8 : 0) - 16;
     const col = p.canRespawn === false ? rgb(255, 140, 130) : rgb(200, 200, 220);
-    drawText({ text: next, size: 13, pos: vec2(x0, y), anchor: "left", color: col });
+    drawText({ text: next, size: 13 * TEXT_SCALE, pos: vec2(x0, y), anchor: "left", color: col });
   }
 }
 
@@ -244,7 +245,7 @@ function drawCounters() {
     if (getSprite(row.sprite)) {
       drawSprite({ sprite: row.sprite, frame: 0, pos: vec2(right - w + 18, cy), anchor: "center", scale: 1.6 });
     }
-    drawText({ text: label, size: 18, pos: vec2(right - 12, cy), anchor: "right", color: row.color });
+    drawText({ text: label, size: 18 * TEXT_SCALE, pos: vec2(right - 12, cy), anchor: "right", color: row.color });
   });
 }
 

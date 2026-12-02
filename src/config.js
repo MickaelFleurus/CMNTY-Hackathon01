@@ -816,6 +816,17 @@ export const BOOMERANG = {
   scale: 2.5,
 };
 
+// Global UI text multiplier: 1 on desktop; >1 on touch devices. Game-px
+// text sizes were tuned for the 1280x720 desktop view - on a phone the
+// short side is also 720 game px (pickViewport), so text lands physically
+// smaller on a denser screen. drawText sizes multiply by this; component
+// text() (upgrade cards) scales via kaplay({ textScale }) in main.js.
+export const TEXT_SCALE =
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(pointer: coarse)").matches
+    ? 1.6
+    : 1;
+
 export const HUD = {
   margin: 16,
   textSize: 22,
