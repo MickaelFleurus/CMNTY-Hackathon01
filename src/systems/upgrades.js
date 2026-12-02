@@ -12,7 +12,7 @@
 //   player.on("upgrade", ({ id, level }) => { if (id === "move-speed") ... })
 // "magnet" is applied here since pickup radius belongs to xp.js.
 import { xpState } from "./xp.js";
-import { UPGRADE } from "../config.js";
+import { UPGRADE, TEXT_SCALE } from "../config.js";
 import { isFocusClick } from "../util/focusClick.js";
 import { iconScale } from "../util/iconScale.js";
 
@@ -168,13 +168,13 @@ function openMenu() {
   // dim background
   ui.add([rect(width(), height()), color(0, 0, 0), opacity(0.6)]);
   ui.add([
-    text(`LEVEL ${xpState.level}!`, { size: 48 }),
+    text(`LEVEL ${xpState.level}!`, { size: 48 * TEXT_SCALE }),
     pos(width() / 2, height() * 0.2),
     anchor("center"),
     color(255, 220, 90),
   ]);
   ui.add([
-    text("Choose an upgrade (click or press 1-3)", { size: 20 }),
+    text("Choose an upgrade (click or press 1-3)", { size: 20 * TEXT_SCALE }),
     pos(width() / 2, height() * 0.2 + 50),
     anchor("center"),
   ]);
@@ -201,20 +201,20 @@ function openMenu() {
     ]);
     // icon at 80 px whatever the file size (16 px pack icons, 64 px ghoul art)
     card.add([sprite(u.icon), anchor("center"), pos(0, -80), scale(iconScale(u.icon, 80)), ...(u.tint ? [color(...u.tint)] : [])]);
-    card.add([text(u.name, { size: 26 }), anchor("center"), pos(0, 10)]);
+    card.add([text(u.name, { size: 26 * TEXT_SCALE }), anchor("center"), pos(0, 10)]);
     card.add([
-      text(level === 1 ? "NEW" : `Level ${level}`, { size: 16 }),
+      text(level === 1 ? "NEW" : `Level ${level}`, { size: 16 * TEXT_SCALE }),
       anchor("center"),
       pos(0, 42),
       color(255, 220, 90),
     ]);
     card.add([
-      text((level > 1 && u.levels?.[level - 2]) || u.description, { size: 16, width: cardW - 30, align: "center" }),
+      text((level > 1 && u.levels?.[level - 2]) || u.description, { size: 16 * TEXT_SCALE, width: cardW - 30, align: "center" }),
       anchor("center"),
       pos(0, 90),
       color(200, 200, 220),
     ]);
-    card.add([text(`Press ${i + 1}`, { size: 16 }), anchor("center"), pos(0, cardH / 2 - 20), opacity(0.6)]);
+    card.add([text(`Press ${i + 1}`, { size: 16 * TEXT_SCALE }), anchor("center"), pos(0, cardH / 2 - 20), opacity(0.6)]);
     return { card, center, upgrade: u };
   });
 
