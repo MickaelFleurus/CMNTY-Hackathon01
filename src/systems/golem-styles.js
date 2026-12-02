@@ -46,6 +46,17 @@ export function startGolemStyles() {
 
     const ui = add([fixed(), z(1000), "golem-style-ui"]);
 
+    // Layout: portrait phones get full-width stacked rows, like the level-up
+    // screen (upgrades.js). Three 260*1.35 columns need 1113 px and the short
+    // side is only 720 game px, so the outer cards hung off both screen edges
+    // - and the clickable rects with them.
+    const portrait = width() < height();
+    const tsFit = TEXT_SCALE > 1 ? 1.35 : 1; // card size bump on touch devices
+    const headerTop = 90;
+    // Cap the title: at 1.6x it is 1127 px wide on a 720 px phone and ran off
+    // both edges, over the minimap and the counters.
+    const titleSize = Math.min(34 * TEXT_SCALE, width() * 0.09);
+
     // dim + title
     ui.add([
       rect(width(), height()),
@@ -53,59 +64,68 @@ export function startGolemStyles() {
       color(10, 8, 18),
       opacity(0.62),
     ]);
-    ui.add([
-      text("THE GOLEM WAKES - CHOOSE ITS STYLE", { size: 34 * TEXT_SCALE, width: width() }),
-      pos(width() / 2, 90),
+    const title = ui.add([
+      text("THE GOLEM WAKES - CHOOSE ITS STYLE", { size: titleSize, width: width() - 32, align: "center" }),
+      pos(width() / 2, headerTop),
       anchor("top"),
       color(GOLEM_STYLES.titleColor[0], GOLEM_STYLES.titleColor[1], GOLEM_STYLES.titleColor[2]),
     ]);
-    ui.add([
-      text("This choice lasts until you die. Keys 1-3, or click a card.", {
+    // Subtitle packs under the title's real height (it wraps to 2 lines).
+    const sub = ui.add([
+      text(portrait ? "This choice lasts until you die. Tap a card." : "This choice lasts until you die. Keys 1-3, or click a card.", {
         size: 15 * TEXT_SCALE,
-        width: width(),
+        width: width() - 32,
+        align: "center",
       }),
-      pos(width() / 2, 136),
+      pos(width() / 2, headerTop + title.height + 8),
       anchor("top"),
       color(170, 170, 190),
     ]);
 
-    // cards (same geometry as the level-up screen); they grow with
-    // TEXT_SCALE on phones so the bigger text still fits inside
-    const cw = GOLEM_STYLES.cardW * (TEXT_SCALE > 1 ? 1.35 : 1);
-    const ch = GOLEM_STYLES.cardH * (TEXT_SCALE > 1 ? 1.35 : 1);
-    const gap = 30;
-    const startX = (width() - (STYLES.length * cw + (STYLES.length - 1) * gap)) / 2;
-    const cy = height() / 2 - ch / 2 + 20;
+    const cw = portrait ? width() - 32 : GOLEM_STYLES.cardW * tsFit;
+    // Portrait rows size themselves from their content: the name is 38 px and
+    // the wrapped description ~90 px at 1.6x, so a fixed 110 * 1.35 row was
+    // both overlapping (name/desc drawn 30 px apart) and 10 px too short.
+    const rowW = () => cw;
+    const ch = portrait ? 26 + 38 + 8 + 96 + 14 : GOLEM_STYLES.cardH * tsFit;
+    const gap = portrait ? 14 : 30;
+    const cardsTop = headerTop + title.height + 8 + sub.height + 14;
 
     const cards = [];
     STYLES.forEach((s, i) => {
-      const x = startX + i * (cw + gap);
+      // portrait: rows down the screen; landscape: three columns (unchanged)
+      const x = portrait ? 16 : (width() - (STYLES.length * cw + (STYLES.length - 1) * gap)) / 2 + i * (cw + gap);
+      const y = portrait ? cardsTop + i * (ch + gap) : height() / 2 - ch / 2 + 20;
       const card = ui.add([
-        pos(x, cy),
+        pos(x, y),
         rect(cw, ch, { radius: 8 }),
         color(24, 22, 38),
         outline(3, rgb(120, 110, 160)),
         z(1),
       ]);
       card.add([
-        text(s.name, { size: 26 * TEXT_SCALE }),
-        pos(cw / 2, 26),
-        anchor("top"),
+        text(s.name, { size: (portrait ? 24 : 26) * TEXT_SCALE }),
+        pos(portrait ? 20 : cw / 2, portrait ? 14 : 26),
+        anchor(portrait ? "topleft" : "top"),
         color(GOLEM_STYLES.titleColor[0], GOLEM_STYLES.titleColor[1], GOLEM_STYLES.titleColor[2]),
       ]);
+      // Name height is ~38 px at 1.6x; the description starts below it, not at
+      // a fixed 30 px offset that the name overran.
+      const nameH = portrait ? 42 : 0;
       card.add([
-        text(s.desc, { size: 14 * TEXT_SCALE, width: cw - 40 }),
-        pos(cw / 2, 72),
-        anchor("top"),
+        // narrow the text column in portrait so it clears the key hint
+        text(s.desc, { size: 14 * TEXT_SCALE, width: portrait ? rowW() - 150 : cw - 40 }),
+        pos(portrait ? 20 : cw / 2, portrait ? 14 + nameH : 72),
+        anchor(portrait ? "topleft" : "top"),
         color(200, 200, 215),
       ]);
       card.add([
         text(s.locked ? "LOCKED" : `Press ${s.key}`, { size: 15 * TEXT_SCALE }),
-        pos(cw / 2, ch - 40),
-        anchor("top"),
+        pos(portrait ? cw - 16 : cw / 2, portrait ? ch / 2 : ch - 40),
+        anchor(portrait ? "right" : "top"),
         color(s.locked ? rgb(120, 100, 110) : rgb(255, 220, 90)),
       ]);
-      if (!s.locked) cards.push({ s, x, y: cy });
+      if (!s.locked) cards.push({ s, card, x, y });
     });
 
     // manual hit-testing (paused root: hover/click comps don't fire)
@@ -116,10 +136,7 @@ export function startGolemStyles() {
       const c = cardAt(mousePos());
       if (c === hover) return;
       hover = c;
-      cards.forEach((k) => {
-        const card = ui.children.find((ch2) => ch2.pos.x === k.x && ch2.pos.y === k.y);
-        if (card) card.outline.color = k === hover ? rgb(255, 220, 90) : rgb(120, 110, 160);
-      });
+      cards.forEach((k) => (k.card.outline.color = k === hover ? rgb(255, 220, 90) : rgb(120, 110, 160)));
     });
     const clickH = onMousePress(() => {
       if (isFocusClick()) return; // the click that refocused the window
