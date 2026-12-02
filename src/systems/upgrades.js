@@ -169,20 +169,22 @@ function openMenu() {
   ui.add([rect(width(), height()), color(0, 0, 0), opacity(0.6)]);
   ui.add([
     text(`LEVEL ${xpState.level}!`, { size: 48 * TEXT_SCALE }),
-    pos(width() / 2, height() * 0.2),
+    pos(width() / 2, height() * 0.2 * (TEXT_SCALE > 1 ? 1.1 : 1)),
     anchor("center"),
     color(255, 220, 90),
   ]);
   ui.add([
     text("Choose an upgrade (click or press 1-3)", { size: 20 * TEXT_SCALE }),
-    pos(width() / 2, height() * 0.2 + 50),
+    pos(width() / 2, height() * 0.2 + 50 * TEXT_SCALE),
     anchor("center"),
   ]);
 
-  // fit 3 cards on a 720 px wide portrait phone too (CFG.viewport.portrait)
+  // fit 3 cards on a 720 px wide portrait phone too (CFG.viewport.portrait);
+  // they grow with TEXT_SCALE on phones so the bigger text stays inside
+  const tsFit = TEXT_SCALE > 1 ? 1.35 : 1; // card size bump on touch devices
   const gap = width() < 900 ? 12 : 30;
-  const cardW = Math.min(260, (width() - 32 - (choices.length - 1) * gap) / choices.length);
-  const cardH = 300;
+  const cardW = Math.min(260 * tsFit, (width() - 32 - (choices.length - 1) * gap) / choices.length);
+  const cardH = 300 * tsFit;
   const totalW = choices.length * cardW + (choices.length - 1) * gap;
   const startX = width() / 2 - totalW / 2 + cardW / 2;
   const cardY = height() * 0.58;
@@ -200,18 +202,18 @@ function openMenu() {
       outline(3, idleOutline),
     ]);
     // icon at 80 px whatever the file size (16 px pack icons, 64 px ghoul art)
-    card.add([sprite(u.icon), anchor("center"), pos(0, -80), scale(iconScale(u.icon, 80)), ...(u.tint ? [color(...u.tint)] : [])]);
-    card.add([text(u.name, { size: 26 * TEXT_SCALE }), anchor("center"), pos(0, 10)]);
+    card.add([sprite(u.icon), anchor("center"), pos(0, -80 * tsFit), scale(iconScale(u.icon, 80 * tsFit)), ...(u.tint ? [color(...u.tint)] : [])]);
+    card.add([text(u.name, { size: 26 * TEXT_SCALE }), anchor("center"), pos(0, 10 * tsFit)]);
     card.add([
       text(level === 1 ? "NEW" : `Level ${level}`, { size: 16 * TEXT_SCALE }),
       anchor("center"),
-      pos(0, 42),
+      pos(0, 42 * tsFit),
       color(255, 220, 90),
     ]);
     card.add([
-      text((level > 1 && u.levels?.[level - 2]) || u.description, { size: 16 * TEXT_SCALE, width: cardW - 30, align: "center" }),
+      text((level > 1 && u.levels?.[level - 2]) || u.description, { size: 16 * TEXT_SCALE, width: cardW - 30 * tsFit, align: "center" }),
       anchor("center"),
-      pos(0, 90),
+      pos(0, 90 * tsFit),
       color(200, 200, 220),
     ]);
     card.add([text(`Press ${i + 1}`, { size: 16 * TEXT_SCALE }), anchor("center"), pos(0, cardH / 2 - 20), opacity(0.6)]);
