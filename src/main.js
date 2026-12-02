@@ -55,6 +55,11 @@ kaplay({
     : { width: CFG.viewport.width, height: CFG.viewport.height, letterbox: true }),
   root: document.getElementById("game-root"),
   crisp: true,
+  // Render the canvas at the device's real pixel density. Without this the
+  // backing store is 1 canvas px per CSS px and the browser upscales it 2-3x
+  // with crisp-edges on phones, so all text (and the pixel art) turns into
+  // staircases. Capped at 2: 3x is 9x the fill for a barely visible gain.
+  pixelDensity: Math.min(window.devicePixelRatio || 1, 2),
   // Collision broadphase cell size (default 64). Enemies are ~24px and pack
   // densely around the player; 32px cells cut the pair checks roughly in half
   // (~38 → 60 fps at 300 enemies).
