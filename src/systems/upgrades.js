@@ -167,34 +167,54 @@ function openMenu() {
 
   // dim background
   ui.add([rect(width(), height()), color(0, 0, 0), opacity(0.6)]);
+  // Header block: title + subtitle packed from the top, no fixed offsets —
+  // the 48px title wrapped to 2 lines on phones and collided with the
+  // subtitle below it. Everything shifts down by the title's actual height.
+  const headerTop = height() * 0.2 * (TEXT_SCALE > 1 ? 1.1 : 1);
+  const titleH = Math.min(48 * TEXT_SCALE, width() * 0.14); // shrink title on narrow screens
   ui.add([
-    // width cap keeps the big title on narrow phones (32 px side margins)
-    text(`LEVEL ${xpState.level}!`, { size: 48 * TEXT_SCALE, width: width() - 32, align: "center" }),
-    pos(width() / 2, height() * 0.2 * (TEXT_SCALE > 1 ? 1.1 : 1)),
-    anchor("center"),
+    text(`LEVEL ${xpState.level}!`, { size: titleH, width: width() - 32, align: "center" }),
+    pos(width() / 2, headerTop),
+    anchor("top"),
     color(255, 220, 90),
   ]);
   ui.add([
     text("Choose an upgrade (click or press 1-3)", { size: 20 * TEXT_SCALE, width: width() - 32, align: "center" }),
-    pos(width() / 2, height() * 0.2 + 50 * TEXT_SCALE),
-    anchor("center"),
+    pos(width() / 2, headerTop + titleH + 10),
+    anchor("top"),
   ]);
 
-  // fit 3 cards on a 720 px wide portrait phone too (CFG.viewport.portrait);
-  // they grow with TEXT_SCALE on phones so the bigger text stays inside
+  // Layout: portrait phones get full-width stacked rows (icon left, text
+  // right) — three side-by-side columns are ~110px wide there and nothing
+  // fits. Landscape/short screens keep columns but squeeze cardH under the
+  // header. Cards grow with TEXT_SCALE on touch devices; inn scales the
+  // inner offsets when cardH is squeezed (1 on desktop).
   const tsFit = TEXT_SCALE > 1 ? 1.35 : 1; // card size bump on touch devices
-  const gap = width() < 900 ? 12 : 30;
-  const cardW = Math.min(260 * tsFit, (width() - 32 - (choices.length - 1) * gap) / choices.length);
-  const cardH = 300 * tsFit;
-  const totalW = choices.length * cardW + (choices.length - 1) * gap;
-  const startX = width() / 2 - totalW / 2 + cardW / 2;
-  const cardY = height() * 0.58;
+  const portrait = width() < height();
+  const gap = portrait ? 14 : width() < 900 ? 12 : 30;
+  let cardW, cardH, startX, cardY, inn;
+  if (portrait) {
+    cardW = width() - 32;
+    cardH = 110 * tsFit;
+    startX = width() / 2;
+    cardY = headerTop + titleH + 10 + 20 * TEXT_SCALE + 20 + cardH / 2 + 15; // below the subtitle's wrapped height
+    inn = 1;
+  } else {
+    const headerBottom = headerTop + titleH + 10 + 20 * TEXT_SCALE + 40;
+    cardW = Math.min(260 * tsFit, (width() - 32 - (choices.length - 1) * gap) / choices.length);
+    cardH = Math.min(300 * tsFit, height() - headerBottom - 30);
+    startX = width() / 2 - (choices.length * cardW + (choices.length - 1) * gap) / 2 + cardW / 2;
+    cardY = headerBottom + cardH / 2 + 15;
+    inn = cardH / (300 * tsFit);
+  }
   const idleOutline = rgb(120, 110, 160);
   const hoverOutline = rgb(255, 220, 90);
 
   const cards = choices.map((u, i) => {
     const level = (ownedUpgrades[u.id] ?? 0) + 1;
-    const center = vec2(startX + i * (cardW + gap), cardY);
+    const center = portrait
+      ? vec2(startX, cardY + i * (cardH + gap))
+      : vec2(startX + i * (cardW + gap), cardY);
     const card = ui.add([
       rect(cardW, cardH, { radius: 12 }),
       pos(center),
@@ -202,22 +222,30 @@ function openMenu() {
       color(40, 36, 60),
       outline(3, idleOutline),
     ]);
-    // icon at 80 px whatever the file size (16 px pack icons, 64 px ghoul art)
-    card.add([sprite(u.icon), anchor("center"), pos(0, -80 * tsFit), scale(iconScale(u.icon, 80 * tsFit)), ...(u.tint ? [color(...u.tint)] : [])]);
-    card.add([text(u.name, { size: 26 * TEXT_SCALE }), anchor("center"), pos(0, 10 * tsFit)]);
-    card.add([
-      text(level === 1 ? "NEW" : `Level ${level}`, { size: 16 * TEXT_SCALE }),
-      anchor("center"),
-      pos(0, 42 * tsFit),
-      color(255, 220, 90),
-    ]);
-    card.add([
-      text((level > 1 && u.levels?.[level - 2]) || u.description, { size: 16 * TEXT_SCALE, width: cardW - 30 * tsFit, align: "center" }),
-      anchor("center"),
-      pos(0, 90 * tsFit),
-      color(200, 200, 220),
-    ]);
-    card.add([text(`Press ${i + 1}`, { size: 16 * TEXT_SCALE }), anchor("center"), pos(0, cardH / 2 - 20), opacity(0.6)]);
+    if (portrait) {
+      // row: icon left, text right; no "Press N" (touch taps the card)
+      card.add([sprite(u.icon), anchor("center"), pos(-cardW / 2 + 34 * tsFit, 0), scale(iconScale(u.icon, 56 * tsFit)), ...(u.tint ? [color(...u.tint)] : [])]);
+      card.add([text(u.name, { size: 24 * TEXT_SCALE }), anchor("center"), pos(16, -cardH * 0.22)]);
+      card.add([text(level === 1 ? "NEW" : `Level ${level}`, { size: 14 * TEXT_SCALE }), anchor("center"), pos(16, 2), color(255, 220, 90)]);
+      card.add([text((level > 1 && u.levels?.[level - 2]) || u.description, { size: 15 * TEXT_SCALE, width: cardW - 110 * tsFit, align: "center" }), anchor("center"), pos(16, cardH * 0.28), color(200, 200, 220)]);
+    } else {
+      // icon at 80 px whatever the file size (16 px pack icons, 64 px ghoul art)
+      card.add([sprite(u.icon), anchor("center"), pos(0, -80 * tsFit * inn), scale(iconScale(u.icon, 80 * tsFit * inn)), ...(u.tint ? [color(...u.tint)] : [])]);
+      card.add([text(u.name, { size: 26 * TEXT_SCALE }), anchor("center"), pos(0, 10 * tsFit * inn)]);
+      card.add([
+        text(level === 1 ? "NEW" : `Level ${level}`, { size: 16 * TEXT_SCALE }),
+        anchor("center"),
+        pos(0, 42 * tsFit * inn),
+        color(255, 220, 90),
+      ]);
+      card.add([
+        text((level > 1 && u.levels?.[level - 2]) || u.description, { size: 16 * TEXT_SCALE, width: cardW - 30 * tsFit, align: "center" }),
+        anchor("center"),
+        pos(0, 90 * tsFit * inn),
+        color(200, 200, 220),
+      ]);
+      card.add([text(`Press ${i + 1}`, { size: 16 * TEXT_SCALE }), anchor("center"), pos(0, cardH / 2 - 20), opacity(0.6)]);
+    }
     return { card, center, upgrade: u };
   });
 
