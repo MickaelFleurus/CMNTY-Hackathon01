@@ -10,7 +10,7 @@
 //
 // Interaction mirrors the level-up screen (upgrades.js): paused root, fixed()
 // UI, manual hit-testing (hover/click don't fire while paused), keys 1-3.
-import { GOLEM_STYLES } from "../config.js";
+import { GOLEM_STYLES, TEXT_SCALE } from "../config.js";
 import { isFocusClick } from "../util/focusClick.js";
 
 const STYLES = [
@@ -54,14 +54,14 @@ export function startGolemStyles() {
       opacity(0.62),
     ]);
     ui.add([
-      text("THE GOLEM WAKES - CHOOSE ITS STYLE", { size: 34, width: width() }),
+      text("THE GOLEM WAKES - CHOOSE ITS STYLE", { size: 34 * TEXT_SCALE, width: width() }),
       pos(width() / 2, 90),
       anchor("top"),
       color(GOLEM_STYLES.titleColor[0], GOLEM_STYLES.titleColor[1], GOLEM_STYLES.titleColor[2]),
     ]);
     ui.add([
       text("This choice lasts until you die. Keys 1-3, or click a card.", {
-        size: 15,
+        size: 15 * TEXT_SCALE,
         width: width(),
       }),
       pos(width() / 2, 136),
@@ -69,9 +69,10 @@ export function startGolemStyles() {
       color(170, 170, 190),
     ]);
 
-    // cards (same geometry as the level-up screen)
-    const cw = GOLEM_STYLES.cardW;
-    const ch = GOLEM_STYLES.cardH;
+    // cards (same geometry as the level-up screen); they grow with
+    // TEXT_SCALE on phones so the bigger text still fits inside
+    const cw = GOLEM_STYLES.cardW * (TEXT_SCALE > 1 ? 1.35 : 1);
+    const ch = GOLEM_STYLES.cardH * (TEXT_SCALE > 1 ? 1.35 : 1);
     const gap = 30;
     const startX = (width() - (STYLES.length * cw + (STYLES.length - 1) * gap)) / 2;
     const cy = height() / 2 - ch / 2 + 20;
@@ -87,19 +88,19 @@ export function startGolemStyles() {
         z(1),
       ]);
       card.add([
-        text(s.name, { size: 26 }),
+        text(s.name, { size: 26 * TEXT_SCALE }),
         pos(cw / 2, 26),
         anchor("top"),
         color(GOLEM_STYLES.titleColor[0], GOLEM_STYLES.titleColor[1], GOLEM_STYLES.titleColor[2]),
       ]);
       card.add([
-        text(s.desc, { size: 14, width: cw - 40 }),
+        text(s.desc, { size: 14 * TEXT_SCALE, width: cw - 40 }),
         pos(cw / 2, 72),
         anchor("top"),
         color(200, 200, 215),
       ]);
       card.add([
-        text(s.locked ? "LOCKED" : `Press ${s.key}`, { size: 15 }),
+        text(s.locked ? "LOCKED" : `Press ${s.key}`, { size: 15 * TEXT_SCALE }),
         pos(cw / 2, ch - 40),
         anchor("top"),
         color(s.locked ? rgb(120, 100, 110) : rgb(255, 220, 90)),
